@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Breast Cancer Prediction</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-gradient-start: #0f172a;
+            --bg-gradient-end: #1e293b;
+            --card-bg: #020617;
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.15);
+            --accent-strong: #0ea5e9;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --border-subtle: rgba(148, 163, 184, 0.3);
+            --input-bg: #020617;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at top left, #1e293b 0, #020617 40%, #020617 100%);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .page-shell {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .page-shell {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .panel {
+            border-radius: 24px;
+            padding: 24px 24px 28px;
+            background: radial-gradient(circle at top, rgba(56, 189, 248, 0.15), transparent 55%),
+                        linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.92));
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            box-shadow:
+                0 18px 45px rgba(15, 23, 42, 0.85),
+                0 0 0 1px rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(24px);
+        }
+
+        .panel.secondary {
+            background: linear-gradient(150deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96));
+        }
+
+        .header-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px 4px 4px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            margin-bottom: 12px;
+        }
+
+        .header-eyebrow-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            background: radial-gradient(circle at 30% 30%, #e0f2fe, #38bdf8 45%, #0369a1 100%);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.9);
+        }
+
+        .header-eyebrow-text {
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        h1 {
+            margin: 4px 0 8px;
+            font-size: clamp(1.6rem, 2vw + 0.6rem, 2rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            max-width: 32rem;
+        }
+
+        .metrics-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0 10px;
+        }
+
+        .metric-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        .metric-pill strong {
+            color: var(--accent-strong);
+        }
+
+        .form-grid {
+            margin-top: 18px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 16px;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .field-label span {
+            color: var(--accent-strong);
+            font-weight: 500;
+        }
+
+        .helper-text {
+            font-size: 0.74rem;
+            color: #6b7280;
+        }
+
+        input[type="number"] {
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            padding: 9px 12px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+        }
+
+        input[type="number"]::placeholder {
+            color: #4b5563;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
+            transform: translateY(-0.5px);
+        }
+
+        .submit-row {
+            margin-top: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .primary-button {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #0b1120;
+            background: linear-gradient(135deg, #38bdf8, #22c55e);
+            box-shadow:
+                0 10px 25px rgba(56, 189, 248, 0.4),
+                0 0 0 1px rgba(15, 23, 42, 0.8);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+        }
+
+        .primary-button:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.02);
+            box-shadow:
+                0 16px 32px rgba(56, 189, 248, 0.55),
+                0 0 0 1px rgba(15, 23, 42, 0.9);
+        }
+
+        .primary-button:active {
+            transform: translateY(0);
+            box-shadow:
+                0 5px 16px rgba(56, 189, 248, 0.4),
+                0 0 0 1px rgba(15, 23, 42, 0.9);
+        }
+
+        .button-glow {
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            background: radial-gradient(circle at 0 0, rgba(248, 250, 252, 0.9), transparent 55%);
+            opacity: 0.6;
+            mix-blend-mode: soft-light;
+            pointer-events: none;
+        }
+
+        .submit-note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .submit-note code {
+            font-size: 0.72rem;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: #e5e7eb;
+        }
+
+        .prediction-card {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .prediction-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .prediction-title {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+        }
+
+        .badge-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(22, 163, 74, 0.14);
+            border: 1px solid rgba(34, 197, 94, 0.55);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #bbf7d0;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #bbf7d0, #22c55e);
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+        }
+
+        .prediction-main {
+            padding: 14px 14px 16px;
+            border-radius: 16px;
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 60%);
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .prediction-label {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .prediction-value {
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .prediction-value.positive {
+            color: var(--danger);
+        }
+
+        .prediction-value.negative {
+            color: var(--success);
+        }
+
+        .prediction-placeholder {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .info-chip {
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 1px dashed rgba(148, 163, 184, 0.5);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .info-chip strong {
+            color: #e5e7eb;
+        }
+
+        .footnote {
+            margin-top: 12px;
+            font-size: 0.7rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <div class="panel">
+            <div class="header-eyebrow">
+                <div class="header-eyebrow-dot"></div>
+                <div class="header-eyebrow-text">Breast Cancer Risk Assessment</div>
+            </div>
+
+            <h1>Enter clinical measurements to estimate risk.</h1>
+            <p class="subtitle">
+                This tool sends your inputs to a trained machine learning model running on the server and
+                returns a predicted outcome. Please use only for educational or demo purposes.
+            </p>
+
+            <div class="metrics-row">
+                <div class="metric-pill"><strong>AI model</strong>&nbsp;·&nbsp;Breast cancer classifier</div>
+                <div class="metric-pill"><strong>Realtime</strong>&nbsp;·&nbsp;Prediction in one click</div>
+            </div>
+
+            <form action="/predict" method="post" autocomplete="off" novalidate>
+                <div class="form-grid">
+                    <!-- The model expects 30 features. These follow the standard
+                         Breast Cancer Wisconsin (Diagnostic) feature order. -->
+
+                    <!-- Mean features -->
+                    <div class="field">
+                        <label class="field-label"><span>Mean radius</span> (mm)</label>
+                        <input type="number" name="feature1" step="0.01" placeholder="e.g. 14.1" required />
+                        <div class="helper-text">Average distance from center to points on the perimeter.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Mean texture</span></label>
+                        <input type="number" name="feature2" step="0.01" placeholder="e.g. 19.3" required />
+                        <div class="helper-text">Variation in gray-scale values within the cell nuclei.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Mean perimeter</span> (mm)</label>
+                        <input type="number" name="feature3" step="0.01" placeholder="e.g. 92.4" required />
+                        <div class="helper-text">Average perimeter length of the mass.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Mean area</span> (mm²)</label>
+                        <input type="number" name="feature4" step="0.1" placeholder="e.g. 600.5" required />
+                        <div class="helper-text">Average area covered by the mass.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Mean smoothness</span></label>
+                        <input type="number" name="feature5" step="0.0001" placeholder="e.g. 0.09" required />
+                        <div class="helper-text">Local variation in radius length.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Mean compactness</span></label>
+                        <input type="number" name="feature6" step="0.0001" placeholder="e.g. 0.10" required />
+                        <div class="helper-text">Perimeter² / area − 1.0 (shape descriptor).</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Mean concavity</span></label>
+                        <input type="number" name="feature7" step="0.0001" placeholder="e.g. 0.07" required />
+                        <div class="helper-text">Severity of concave portions of the contour.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Mean concave points</span></label>
+                        <input type="number" name="feature8" step="0.0001" placeholder="e.g. 0.05" required />
+                        <div class="helper-text">Number of concave portions of the contour.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Mean symmetry</span></label>
+                        <input type="number" name="feature9" step="0.0001" placeholder="e.g. 0.18" required />
+                        <div class="helper-text">Symmetry of the mass shape.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Mean fractal dimension</span></label>
+                        <input type="number" name="feature10" step="0.0001" placeholder="e.g. 0.06" required />
+                        <div class="helper-text">“Coastline approximation” of the contour.</div>
+                    </div>
+
+                    <!-- Standard error features -->
+                    <div class="field">
+                        <label class="field-label"><span>Radius SE</span></label>
+                        <input type="number" name="feature11" step="0.001" placeholder="e.g. 0.40" required />
+                        <div class="helper-text">Standard error of radius.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Texture SE</span></label>
+                        <input type="number" name="feature12" step="0.01" placeholder="e.g. 1.2" required />
+                        <div class="helper-text">Standard error of texture.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Perimeter SE</span></label>
+                        <input type="number" name="feature13" step="0.1" placeholder="e.g. 3.0" required />
+                        <div class="helper-text">Standard error of perimeter.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Area SE</span></label>
+                        <input type="number" name="feature14" step="0.1" placeholder="e.g. 40.5" required />
+                        <div class="helper-text">Standard error of area.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Smoothness SE</span></label>
+                        <input type="number" name="feature15" step="0.0001" placeholder="e.g. 0.005" required />
+                        <div class="helper-text">Standard error of smoothness.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Compactness SE</span></label>
+                        <input type="number" name="feature16" step="0.0001" placeholder="e.g. 0.02" required />
+                        <div class="helper-text">Standard error of compactness.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Concavity SE</span></label>
+                        <input type="number" name="feature17" step="0.0001" placeholder="e.g. 0.03" required />
+                        <div class="helper-text">Standard error of concavity.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Concave points SE</span></label>
+                        <input type="number" name="feature18" step="0.0001" placeholder="e.g. 0.02" required />
+                        <div class="helper-text">Standard error of concave points.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Symmetry SE</span></label>
+                        <input type="number" name="feature19" step="0.0001" placeholder="e.g. 0.02" required />
+                        <div class="helper-text">Standard error of symmetry.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Fractal dimension SE</span></label>
+                        <input type="number" name="feature20" step="0.0001" placeholder="e.g. 0.003" required />
+                        <div class="helper-text">Standard error of fractal dimension.</div>
+                    </div>
+
+                    <!-- Worst (largest) features -->
+                    <div class="field">
+                        <label class="field-label"><span>Worst radius</span></label>
+                        <input type="number" name="feature21" step="0.01" placeholder="e.g. 16.3" required />
+                        <div class="helper-text">Largest mean value for radius.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Worst texture</span></label>
+                        <input type="number" name="feature22" step="0.01" placeholder="e.g. 25.0" required />
+                        <div class="helper-text">Largest mean value for texture.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Worst perimeter</span></label>
+                        <input type="number" name="feature23" step="0.1" placeholder="e.g. 120.0" required />
+                        <div class="helper-text">Largest mean value for perimeter.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Worst area</span></label>
+                        <input type="number" name="feature24" step="0.1" placeholder="e.g. 900.0" required />
+                        <div class="helper-text">Largest mean value for area.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Worst smoothness</span></label>
+                        <input type="number" name="feature25" step="0.0001" placeholder="e.g. 0.14" required />
+                        <div class="helper-text">Largest mean value for smoothness.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Worst compactness</span></label>
+                        <input type="number" name="feature26" step="0.0001" placeholder="e.g. 0.30" required />
+                        <div class="helper-text">Largest mean value for compactness.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Worst concavity</span></label>
+                        <input type="number" name="feature27" step="0.0001" placeholder="e.g. 0.25" required />
+                        <div class="helper-text">Largest mean value for concavity.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Worst concave points</span></label>
+                        <input type="number" name="feature28" step="0.0001" placeholder="e.g. 0.15" required />
+                        <div class="helper-text">Largest mean value for concave points.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Worst symmetry</span></label>
+                        <input type="number" name="feature29" step="0.0001" placeholder="e.g. 0.30" required />
+                        <div class="helper-text">Largest mean value for symmetry.</div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label"><span>Worst fractal dimension</span></label>
+                        <input type="number" name="feature30" step="0.0001" placeholder="e.g. 0.08" required />
+                        <div class="helper-text">Largest mean value for fractal dimension.</div>
+                    </div>
+                </div>
+
+                <div class="submit-row">
+                    <button type="submit" class="primary-button">
+                        <span class="button-glow"></span>
+                        <span>Run Prediction</span>
+                    </button>
+                    <p class="submit-note">
+                        The server-side model will process these values in the order the fields appear.
+                        If you retrain the model, update this form to keep the
+                        feature count and order aligned.
+                    </p>
+                </div>
+            </form>
+        </div>
+
+        <div class="panel secondary">
+            <div class="prediction-card">
+                <div class="prediction-header">
+                    <div class="prediction-title">Model Output</div>
+                    <div class="badge-live">
+                        <span class="badge-dot"></span>
+                        <span>Live prediction</span>
+                    </div>
+                </div>
+
+                <div class="prediction-main">
+                    {% if prediction_text %}
+                        {# The Flask app passes prediction_text from the /predict route #}
+                        {% set t = prediction_text | lower %}
+                        {% set is_positive = ('malignant' in t) or ('positive' in t) or ('cancer' in t) %}
+                        {% set is_negative = ('benign' in t) or ('negative' in t) %}
+                        <div class="prediction-label">Latest result</div>
+                        <div class="prediction-value {% if is_positive %}positive{% elif is_negative %}negative{% endif %}">
+                            {{ prediction_text }}
+                        </div>
+                    {% else %}
+                        <div class="prediction-placeholder">
+                            Submit the form on the left to see the model's prediction here.
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-chip">
+                        <strong>How it works</strong><br />
+                        Your inputs are sent securely to the Flask backend, where a pre‑trained model
+                        loaded from <code>model.pkl</code> generates the prediction.
+                    </div>
+                    <div class="info-chip">
+                        <strong>Important</strong><br />
+                        This interface is for learning and prototyping only. It is not a medical device
+                        or a substitute for professional diagnosis.
+                    </div>
+                </div>
+
+                <p class="footnote">
+                    Tip: make sure the number and ordering of inputs on this page exactly match the features
+                    used when training the model so that the backend receives the correct values.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
